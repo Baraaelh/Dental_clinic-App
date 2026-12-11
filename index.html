@@ -317,39 +317,6 @@ dialog button {
     </div>
   </section>
 
-  <section aria-labelledby="todo">
-    <div class="sec-head">
-      <h2 id="todo">قبل التشغيل الفعلي</h2>
-    </div>
-    <ul class="todo">
-      <li>
-        <span class="tag must">مطلوب</span>
-        <strong>نشر قواعد Firestore والفهارس</strong>
-        <p>بدونها لا يعمل الحجز ولا التقييم بالكود الحالي: <code>firebase deploy --only firestore:rules,firestore:indexes</code></p>
-      </li>
-      <li>
-        <span class="tag must">مطلوب</span>
-        <strong>إنشاء أول حساب مدير</strong>
-        <p>من Firebase Console: غيّر <code>role</code> إلى <code>admin</code> في وثيقة المستخدم. التطبيق لا يسمح بذلك لأسباب أمنية.</p>
-      </li>
-      <li>
-        <span class="tag later">اختياري</span>
-        <strong>رفع الصور (Firebase Storage)</strong>
-        <p>غير مفعّل في المشروع، ويحتاج خطة Blaze. بدونه تعمل كل الميزات ما عدا رفع الصور.</p>
-      </li>
-      <li>
-        <span class="tag later">لاحقاً</span>
-        <strong>بوابة دفع حقيقية وإشعارات الجوال</strong>
-        <p>الدفع بالبطاقة تجريبي، والإشعارات تظهر داخل التطبيق فقط. كلاهما يحتاج خادماً (Cloud Functions).</p>
-      </li>
-      <li>
-        <span class="tag later">لاحقاً</span>
-        <strong>النشر على Google Play</strong>
-        <p>يحتاج معرّف تطبيق غير <code>com.example.graduation</code> ومفتاح توقيع خاص.</p>
-      </li>
-    </ul>
-  </section>
-
   <footer>
     المستودع: <a href="https://github.com/Baraaelh/Dental_clinic-App" target="_blank" rel="noopener">github.com/Baraaelh/Dental_clinic-App</a>
   </footer>
