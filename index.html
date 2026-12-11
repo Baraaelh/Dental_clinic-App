@@ -1,0 +1,379 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>جولة تطبيق عيادة الأسنان</title>
+<meta name="description" content="جولة مصوّرة في تطبيق عيادة الأسنان: حجز المواعيد للمرضى ولوحة تحكم للعيادة، بـ Flutter و Firebase.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="جولة تطبيق عيادة الأسنان">
+<meta property="og:description" content="تطبيق لحجز مواعيد عيادة الأسنان مع لوحة تحكم للعيادة. Flutter و Firebase، بالعربي والإنجليزي.">
+<meta property="og:image" content="https://baraaelh.github.io/Dental_clinic-App/og.png">
+<meta property="og:url" content="https://baraaelh.github.io/Dental_clinic-App/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: an app-store style tour. Right-to-left; phones in rows of real screenshots,
+   each with a short caption; the patient journey is numbered because it is a real sequence. */
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --fg: #142033;
+  --muted: #5b6b80;
+  --line: #dbe3ee;
+  --accent: #1565c0;          /* the app's primary blue */
+  --accent-2: #00897b;        /* the app's teal */
+  --accent-soft: #e3edf9;
+  --warn: #9a5b00;
+  --warn-soft: #fff3dc;
+  --phone-edge: #1b2433;
+  --shadow: 0 14px 34px -18px rgba(20, 48, 90, .45);
+  --display: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --body: "IBM Plex Sans Arabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1520; --surface: #152131; --fg: #e6edf6; --muted: #9db0c6; --line: #263649;
+    --accent: #6aa8ef; --accent-2: #4cc3b4; --accent-soft: #1a2e47; --warn: #f2c06b; --warn-soft: #2e2413;
+    --phone-edge: #04080e; --shadow: 0 14px 34px -18px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1520; --surface: #152131; --fg: #e6edf6; --muted: #9db0c6; --line: #263649;
+  --accent: #6aa8ef; --accent-2: #4cc3b4; --accent-soft: #1a2e47; --warn: #f2c06b; --warn-soft: #2e2413;
+  --phone-edge: #04080e; --shadow: 0 14px 34px -18px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+.wrap { max-width: 1120px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.35; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* ── Hero ── */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding-block: 40px 28px;
+}
+.eyebrow { font-family: var(--display); font-weight: 700; color: var(--accent-2); letter-spacing: .02em; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 800; margin-block: 6px 14px; }
+.hero h1 span { color: var(--accent); }
+.lede { color: var(--muted); font-size: 1.08rem; max-width: 34em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
+.chips li {
+  background: var(--accent-soft); color: var(--accent);
+  font-weight: 600; font-size: .86rem; padding: 4px 12px; border-radius: 999px;
+}
+.note { margin-top: 16px; font-size: .9rem; color: var(--muted); }
+.hero-phones { display: flex; justify-content: center; align-items: flex-end; gap: 14px; min-width: 0; }
+.hero-phones .phone { width: min(42%, 220px); }
+.hero-phones .phone:nth-child(2) { transform: translateY(-22px); }
+
+/* ── Phone frame ── */
+.phone {
+  display: block; width: 100%; max-width: 100%;
+  border: 0; padding: 7px; margin: 0; cursor: zoom-in;
+  background: var(--phone-edge);
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+  transition: transform .2s ease;
+}
+.phone img { display: block; width: 100%; height: auto; aspect-ratio: 1170 / 2532; border-radius: 23px; background: var(--surface); }
+.phone:hover { transform: translateY(-3px); }
+.hero-phones .phone:nth-child(2):hover { transform: translateY(-25px); }
+
+/* ── Sections ── */
+section { padding-block: 40px 8px; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 26px; max-width: 46em; }
+.sec-head h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; }
+.sec-head p { color: var(--muted); }
+
+.screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+  gap: 30px 24px;
+  padding: 0; margin: 0; list-style: none;
+}
+.screen { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.screen h3 { font-size: 1.08rem; font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+.step {
+  flex: none; display: inline-grid; place-items: center;
+  width: 1.7em; height: 1.7em; border-radius: 50%;
+  background: var(--accent); color: var(--surface);
+  font-size: .82rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.screen p { color: var(--muted); font-size: .93rem; line-height: 1.7; }
+
+/* ── How it works ── */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; display: grid; gap: 8px; align-content: start; }
+.fact h3 { font-size: 1.1rem; }
+.fact p { color: var(--muted); font-size: .95rem; }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: .84em; background: var(--accent-soft); color: var(--accent);
+  padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate;
+}
+
+/* ── Before launch checklist ── */
+.todo { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; max-width: 52em; }
+.todo li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px;
+}
+.tag { font-family: var(--display); font-weight: 700; font-size: .78rem; padding: 2px 10px; border-radius: 999px; white-space: nowrap; margin-top: 3px; }
+.tag.must { background: var(--accent); color: var(--surface); }
+.tag.later { background: var(--warn-soft); color: var(--warn); }
+.todo strong { font-family: var(--display); }
+.todo p { color: var(--muted); font-size: .94rem; grid-column: 2; }
+
+footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+
+/* ── Lightbox ── */
+dialog {
+  border: 0; padding: 0; background: transparent; max-width: min(92vw, 430px); width: 100%;
+}
+dialog::backdrop { background: rgba(6, 12, 22, .78); }
+dialog img { width: 100%; height: auto; max-height: 86vh; object-fit: contain; border-radius: 26px; display: block; }
+dialog form { display: flex; justify-content: center; margin-top: 12px; }
+dialog button {
+  font: 600 1rem var(--display); background: var(--surface); color: var(--fg);
+  border: 0; border-radius: 999px; padding: 8px 22px; cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  .hero-phones { order: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone, .phone:hover, .hero-phones .phone:nth-child(2):hover { transition: none; }
+}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">جولة في التطبيق</p>
+      <h1>عيادة الأسنان: <span>احجز موعدك في دقيقة</span></h1>
+      <p class="lede">تطبيق جوال للمرضى يحجزون فيه مواعيدهم مع أطباء العيادة ويتابعونها، مع لوحة تحكم للمدير يقبل منها المواعيد ويدير الأطباء والخدمات ويتابع الإحصائيات.</p>
+      <ul class="chips" aria-label="التقنيات">
+        <li>Flutter</li>
+        <li>Firebase</li>
+        <li>عربي وإنجليزي</li>
+        <li>وضع ليلي</li>
+        <li>لوحة إدارة على الويب</li>
+      </ul>
+      <p class="note">الصور من التطبيق نفسه بالعربية على شاشة جوال، ببيانات تجريبية (الأسماء والأرقام ليست لمرضى حقيقيين). اضغط على أي صورة لتكبيرها.</p>
+    </div>
+    <div class="hero-phones">
+      <button class="phone" type="button" data-full="shots/03_home.webp"><img src="shots/03_home.webp" alt="الشاشة الرئيسية للمريض" width="720" height="1558"></button>
+      <button class="phone" type="button" data-full="shots/06_booking.webp"><img src="shots/06_booking.webp" alt="شاشة حجز موعد مع التقويم والأوقات" width="720" height="1558"></button>
+    </div>
+  </header>
+
+  <section aria-labelledby="journey">
+    <div class="sec-head">
+      <h2 id="journey">رحلة المريض: من فتح التطبيق إلى تقييم الطبيب</h2>
+      <p>هذا هو الترتيب الذي يمر به المريض فعلاً عند حجز موعد.</p>
+    </div>
+    <ol class="screens">
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/01_onboarding.webp"><img src="shots/01_onboarding.webp" alt="شاشة التعريف بالتطبيق" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">1</span>التعريف بالتطبيق</h3>
+        <p>ثلاث صفحات قصيرة تظهر عند أول فتح فقط، ويمكن تخطيها.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/02_login.webp"><img src="shots/02_login.webp" alt="شاشة تسجيل الدخول" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">2</span>تسجيل الدخول</h3>
+        <p>بالبريد وكلمة المرور، مع "تذكرني" واستعادة كلمة المرور وإنشاء حساب جديد.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/03_home.webp"><img src="shots/03_home.webp" alt="الشاشة الرئيسية" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">3</span>الرئيسية</h3>
+        <p>ترحيب باسم المريض، واختصارات للحجز والمواعيد والخدمات، وبطاقة الموعد القادم وحالته، والأطباء الأعلى تقييماً.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/04_dentists.webp"><img src="shots/04_dentists.webp" alt="قائمة الأطباء مع البحث والتصفية" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">4</span>اختيار الطبيب</h3>
+        <p>بحث بالاسم أو التخصص، وتصفية حسب التخصص. لكل طبيب سنوات الخبرة والتقييم.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/05_dentist_details.webp"><img src="shots/05_dentist_details.webp" alt="تفاصيل الطبيب" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">5</span>تفاصيل الطبيب</h3>
+        <p>نبذة، أيام وساعات العمل، والتقييم من 5 مع عدد التقييمات، وزر الحجز.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/06_booking.webp"><img src="shots/06_booking.webp" alt="حجز موعد: التقويم والأوقات" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">6</span>اختيار اليوم والوقت</h3>
+        <p>التقويم يفتح أيام عمل الطبيب فقط (الجمعة مغلقة هنا). كل موعد 30 دقيقة، والأوقات المحجوزة أو الماضية رمادية ولا يمكن اختيارها.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/07_payment.webp"><img src="shots/07_payment.webp" alt="شاشة الدفع" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">7</span>الدفع</h3>
+        <p>ملخص الموعد وقيمة العربون. الدفع في العيادة، أو بالبطاقة في <strong>وضع تجريبي</strong> لا يخصم أي مبلغ، والشاشة تقول ذلك بوضوح.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/08_my_appointments.webp"><img src="shots/08_my_appointments.webp" alt="قائمة مواعيدي" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">8</span>مواعيدي</h3>
+        <p>المواعيد القادمة والسابقة في تبويبين، ولكل موعد حالته: قيد الانتظار، مقبول، مكتمل، مرفوض، ملغى.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/09_appointment_details.webp"><img src="shots/09_appointment_details.webp" alt="تفاصيل الموعد ومراحل الحالة" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">9</span>تفاصيل الموعد</h3>
+        <p>مراحل الموعد خطوة بخطوة، وإمكانية الإلغاء ما دام لم يكتمل. الإلغاء يحرر الوقت لمريض آخر.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/10_write_review.webp"><img src="shots/10_write_review.webp" alt="كتابة تقييم للطبيب" loading="lazy" width="720" height="1558"></button>
+        <h3><span class="step">10</span>تقييم الطبيب</h3>
+        <p>متاح فقط بعد موعد مكتمل، وتقييم واحد لكل طبيب. يحدّث متوسط تقييم الطبيب مباشرة.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="more">
+    <div class="sec-head">
+      <h2 id="more">شاشات أخرى للمريض</h2>
+    </div>
+    <ul class="screens">
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/11_notifications.webp"><img src="shots/11_notifications.webp" alt="الإشعارات" loading="lazy" width="720" height="1558"></button>
+        <h3>الإشعارات</h3>
+        <p>عند قبول الموعد أو رفضه أو اكتماله. تظهر بلغة المريض حتى لو كتب المدير بلغة أخرى.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/12_profile.webp"><img src="shots/12_profile.webp" alt="الملف الشخصي" loading="lazy" width="720" height="1558"></button>
+        <h3>حسابي</h3>
+        <p>تعديل الاسم والهاتف والصورة، وتغيير كلمة المرور، والإعدادات (اللغة والوضع الليلي)، والتواصل مع العيادة.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/13_services.webp"><img src="shots/13_services.webp" alt="خدمات العيادة وأسعارها" loading="lazy" width="720" height="1558"></button>
+        <h3>خدمات العيادة</h3>
+        <p>قائمة الخدمات وأسعارها، ولكل خدمة صفحة تفاصيل.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="admin">
+    <div class="sec-head">
+      <h2 id="admin">لوحة المدير</h2>
+      <p>يدخل المدير من نفس التطبيق فتظهر له لوحة التحكم بدل شاشات المريض. وتوجد نسخة على الويب في مجلد <code>admin_dashboard</code> بنفس الصلاحيات.</p>
+    </div>
+    <ul class="screens">
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/14_admin_dashboard.webp"><img src="shots/14_admin_dashboard.webp" alt="لوحة تحكم المدير" loading="lazy" width="720" height="1558"></button>
+        <h3>لوحة التحكم</h3>
+        <p>أرقام سريعة (المرضى، مواعيد اليوم، بانتظار الموافقة، الأطباء)، وآخر المواعيد مع أزرار الموافقة والرفض.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/15_admin_appointments.webp"><img src="shots/15_admin_appointments.webp" alt="إدارة المواعيد" loading="lazy" width="720" height="1558"></button>
+        <h3>إدارة المواعيد</h3>
+        <p>تصفية حسب الحالة، وقبول أو رفض أو تعليم كمكتمل. كل تغيير يرسل إشعاراً للمريض.</p>
+      </li>
+      <li class="screen">
+        <button class="phone" type="button" data-full="shots/16_admin_statistics.webp"><img src="shots/16_admin_statistics.webp" alt="الإحصائيات" loading="lazy" width="720" height="1558"></button>
+        <h3>الإحصائيات</h3>
+        <p>عدد المواعيد شهرياً لآخر ستة أشهر، وتوزيعها حسب الحالة، وأفضل الأطباء تقييماً.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="how">
+    <div class="sec-head">
+      <h2 id="how">كيف يعمل من الداخل</h2>
+      <p>البيانات في Firebase، والحماية في قواعد الأمان على الخادم، فلا يمكن تجاوزها من تطبيق معدّل.</p>
+    </div>
+    <div class="facts">
+      <article class="fact">
+        <h3>لا حجز مزدوج</h3>
+        <p>كل وقت محجوز يُسجَّل في مجموعة <code>booked_slots</code> بمعرّف مثل <code>d1_2026-11-22_10:00</code>. الموعد والوقت يُكتبان معاً، ولا يمكن إنشاء الوقت نفسه مرتين، فلو ضغط مريضان على نفس الوقت ينجح واحد فقط.</p>
+      </article>
+      <article class="fact">
+        <h3>صلاحيات محمية</h3>
+        <p>المريض لا يستطيع جعل نفسه مديراً، ولا تعديل موعده إلا بالإلغاء، ولا رفع صور إلا صورته. قواعد Firestore وStorage مُختبرة على المحاكي (25 اختباراً).</p>
+      </article>
+      <article class="fact">
+        <h3>تقييمات صادقة</h3>
+        <p>التقييم يتطلب موعداً مكتملاً مع الطبيب، وتحديث متوسط الطبيب يجب أن يطابق قيمة التقييم بالضبط، فلا يمكن رفع التقييم بشكل مزيّف.</p>
+      </article>
+      <article class="fact">
+        <h3>لغتان واتجاهان</h3>
+        <p>كل النصوص مترجمة، والواجهة تنقلب من اليمين لليسار تلقائياً. التواريخ بأسماء الأشهر العربية، والأرقام لاتينية لتتطابق مع الأوقات والأسعار.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="todo">
+    <div class="sec-head">
+      <h2 id="todo">قبل التشغيل الفعلي</h2>
+    </div>
+    <ul class="todo">
+      <li>
+        <span class="tag must">مطلوب</span>
+        <strong>نشر قواعد Firestore والفهارس</strong>
+        <p>بدونها لا يعمل الحجز ولا التقييم بالكود الحالي: <code>firebase deploy --only firestore:rules,firestore:indexes</code></p>
+      </li>
+      <li>
+        <span class="tag must">مطلوب</span>
+        <strong>إنشاء أول حساب مدير</strong>
+        <p>من Firebase Console: غيّر <code>role</code> إلى <code>admin</code> في وثيقة المستخدم. التطبيق لا يسمح بذلك لأسباب أمنية.</p>
+      </li>
+      <li>
+        <span class="tag later">اختياري</span>
+        <strong>رفع الصور (Firebase Storage)</strong>
+        <p>غير مفعّل في المشروع، ويحتاج خطة Blaze. بدونه تعمل كل الميزات ما عدا رفع الصور.</p>
+      </li>
+      <li>
+        <span class="tag later">لاحقاً</span>
+        <strong>بوابة دفع حقيقية وإشعارات الجوال</strong>
+        <p>الدفع بالبطاقة تجريبي، والإشعارات تظهر داخل التطبيق فقط. كلاهما يحتاج خادماً (Cloud Functions).</p>
+      </li>
+      <li>
+        <span class="tag later">لاحقاً</span>
+        <strong>النشر على Google Play</strong>
+        <p>يحتاج معرّف تطبيق غير <code>com.example.graduation</code> ومفتاح توقيع خاص.</p>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    المستودع: <a href="https://github.com/Baraaelh/Dental_clinic-App" target="_blank" rel="noopener">github.com/Baraaelh/Dental_clinic-App</a>
+  </footer>
+</div>
+
+<dialog id="viewer" aria-label="صورة مكبّرة" dir="rtl">
+  <img id="viewer-img" alt="">
+  <form method="dialog"><button type="submit">إغلاق</button></form>
+</dialog>
+
+<script>
+(() => {
+  const dlg = document.getElementById('viewer');
+  const img = document.getElementById('viewer-img');
+  document.querySelectorAll('.phone').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const thumb = btn.querySelector('img');
+      img.src = btn.dataset.full;
+      img.alt = thumb ? thumb.alt : '';
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+    });
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+
+</body></html>
